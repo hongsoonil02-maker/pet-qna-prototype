@@ -110,12 +110,13 @@
   }
 
   /* ---------- cards ---------- */
+  function cardHash(id) {
+    return '#c-' + id;
+  }
+
   function buildCard(item) {
     const cat = catById[item.cat] || catById.all;
     const card = el('article', 'qa-card');
-    card.tabIndex = 0;
-    card.setAttribute('role', 'button');
-    card.setAttribute('aria-label', item.title + ' — 답변 보기');
     card.dataset.id = item.id;
 
     const top = el('div', 'qa-card__top');
@@ -124,7 +125,12 @@
     if (item.pending) top.appendChild(el('span', 'qa-card__new', '검토 중'));
     card.appendChild(top);
 
-    card.appendChild(el('h3', 'qa-card__title', item.title));
+    // 제목은 실제 링크(#c-id)로 두어 크롤러·새 탭·키보드에서도 열린다.
+    const title = el('h3', 'qa-card__title');
+    const link = el('a', 'qa-card__link', item.title);
+    link.href = cardHash(item.id);
+    title.appendChild(link);
+    card.appendChild(title);
     card.appendChild(el('p', 'qa-card__excerpt', item.pending
       ? '질문이 접수되었습니다. 원장님 검토 후 답변이 이 목록에 표시됩니다.'
       : (item.answer && item.answer[0] && item.answer[0].p ? item.answer[0].p : '')));
@@ -140,14 +146,6 @@
     meta.appendChild(el('span', 'sp', formatDate(item.date)));
     card.appendChild(meta);
 
-    function open() { openDetail(item.id); }
-    card.addEventListener('click', open);
-    card.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        open();
-      }
-    });
     return card;
   }
 
@@ -213,6 +211,7 @@
 
   function closeModal(modal) {
     modal.hidden = true;
+    if (modal.id === 'detailModal') clearDetailHash();
     if (openModalEl === modal) openModalEl = null;
     document.body.style.overflow = '';
     if (lastFocused && typeof lastFocused.focus === 'function') {
@@ -239,6 +238,32 @@
   /* ---------- detail modal ---------- */
   const detailModal = $('#detailModal');
   let currentDetailId = null;
+  const baseTitle = document.title;
+
+  /* 사례별 고유 주소(#c-q01) — 공유·검색·AI 인용이 카드 단위로 가능하도록 */
+  function detailIdFromHash(hash) {
+    const h = String(hash || '');
+    return h.indexOf('#c-') === 0 ? decodeURIComponent(h.slice(3)) : null;
+  }
+
+  function writeDetailHash(id) {
+    try {
+      history.replaceState(null, '', location.pathname + location.search + cardHash(id));
+    } catch (e) { /* 파일 직접 열기 등에서는 해시를 못 쓸 수 있다 */ }
+  }
+
+  function clearDetailHash() {
+    if (!detailIdFromHash(location.hash)) return;
+    try {
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) {}
+    document.title = baseTitle;
+  }
+
+  window.addEventListener('hashchange', function () {
+    const id = detailIdFromHash(location.hash);
+    if (id && id !== currentDetailId) openDetail(id);
+  });
 
   function helpLabel(item) {
     return liked.has(item.id) ? '도움됐어요' : '도움돼요';
@@ -341,6 +366,8 @@
     body.scrollTop = 0;
     openModal(detailModal);
     $('#detailTitle').setAttribute('tabindex', '-1');
+    writeDetailHash(item.id);
+    document.title = item.title + ' · 닥터펫 Q&A';
   }
 
   $('#detailHelp').addEventListener('click', function () {
@@ -532,4 +559,14 @@
   /* ---------- boot ---------- */
   renderChips();
   renderGrid();
+
+  const bootDetailId = detailIdFromHash(location.hash);
+  if (bootDetailId) {
+    const bootItem = allItems().filter(i => i.id === bootDetailId)[0];
+    if (bootItem) {
+      window.setTimeout(function () { openDetail(bootItem.id); }, 0);
+    } else {
+      clearDetailHash();
+    }
+  }
 })();

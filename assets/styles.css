@@ -172,6 +172,10 @@ ul,ol{padding:0;list-style:none}
 .qa-card__species{font-size:11.5px;font-weight:700;color:var(--ink-2);background:var(--cream-2);padding:4px 9px;border-radius:999px}
 .qa-card__new{font-size:10.5px;font-weight:800;color:#fff;background:var(--gold);padding:4px 8px;border-radius:999px;letter-spacing:.02em}
 .qa-card__title{font-size:16px;line-height:1.45;letter-spacing:-.03em;font-weight:800;color:var(--ink);margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qa-card__link{color:inherit;text-decoration:none}
+.qa-card__link::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+.qa-card:focus-within{border-color:var(--emerald-l);box-shadow:0 0 0 4px rgba(23,120,95,.12)}
+.qa-card:focus-within .qa-card__link{text-decoration:underline;text-underline-offset:3px}
 .qa-card__excerpt{font-size:13.5px;color:var(--ink-3);line-height:1.68;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:16px}
 .qa-card__meta{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid #F0ECE1;font-size:12px;color:var(--ink-3)}
 .qa-card__meta .who{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--emerald-d)}

@@ -80,6 +80,7 @@ def main() -> int:
         detail_title = page.locator("#detailTitle").inner_text()
         ok(detail_title == first_title, "해시(#c-q01)로 상세 열림", detail_title[:30])
         blocks = page.locator("#detailBody .answer__block").count()
+        page.wait_for_timeout(400)  # 페이드 인 전환을 기다린 뒤 화면을 캡처한다
         ok(blocks >= 3, "상세 답변 블록 3개 이상", f"{blocks}개")
         ok(page.locator("#detailBody .answer__vet").count() == 1, "q01 진료실 메모 표시")
         ok("진료실 메모" in page.locator("#detailBody").inner_text(), "진료실 메모 문구")
@@ -154,6 +155,7 @@ def main() -> int:
         ok(overflow <= 0, "모바일 390px 가로 스크롤 0", f"{overflow}px")
         mob.locator(".qa-card__link").first.click()
         mob.wait_for_selector("#detailModal:not([hidden])", timeout=5000)
+        mob.wait_for_timeout(400)
         ok(True, "모바일에서 상세 모달 열림")
         if args.shots:
             mob.screenshot(path=str(Path(args.shots) / "mobile_detail.png"))

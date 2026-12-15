@@ -28,10 +28,18 @@ python3 -m http.server 8765
 
 | 파일 | 설명 |
 |---|---|
-| `index.html` | 전체 화면 구조(헤더·히어로·Q&A 목록·원장/자문단·이용 안내·푸터·모달 2종) |
+| `index.html` | 전체 화면 구조(헤더·히어로·Q&A 목록·원장/자문단·이용 안내·푸터·모달 2종) + 메타태그·JSON-LD |
 | `assets/styles.css` | 디자인 시스템(에메랄드/딥그린 + 웜크림), 데스크톱·모바일 반응형 |
 | `assets/data.js` | 카테고리 6종 + 상담 사례 17건(질문·원장 답변·태그·도움돼요 수) |
-| `assets/app.js` | 검색·필터·모달·도움돼요·질문 등록 로직 |
+| `assets/app.js` | 검색·필터·모달·도움돼요·질문 등록 로직, 사례별 주소(`#c-q01`) |
+| `assets/og-image.png` | 공유 카드 이미지 1200×630 (카카오톡·페이스북·X 등) |
+| `assets/apple-touch-icon.png` | iOS 홈화면 아이콘 180×180 |
+| `robots.txt` | 크롤러 허용 + AI 검색봇(GPTBot·ClaudeBot·PerplexityBot 등) 허용 |
+| `sitemap.xml` | 사이트맵(단일 페이지) — `scripts/seo.py build` 로 생성 |
+| `llms.txt` | AI 검색·답변엔진용 사이트 요약(성격·자문단 5인·상담 17건 색인) — 생성물 |
+| `scripts/seo.py` | JSON-LD·llms.txt·sitemap.xml 생성(`build`) 및 정합성 검사(`check`) |
+| `scripts/make_brand_images.py` | 공유 카드·홈화면 아이콘 이미지 생성 |
+| `scripts/smoke_test.py` | 로컬 브라우저 스모크 테스트(Playwright) |
 
 ## 3. 화면 구성
 
@@ -77,18 +85,82 @@ python3 -m http.server 8765
 - 과장·처방 암시는 쓰지 않았습니다. 모든 언급은 "**약이 아닌 보조 관리**, 용량·기간은 검사 결과를 보고 주치의와 상의" 선을 지킵니다.
 - 피부·알러지, 응급(초콜릿·요도폐색·이물), 관절 케이스에는 제품을 넣지 않았습니다.
 
-## 5. 검증 결과 (`test_prototype.py`)
+## 5. 검증 결과
+
+### 5-1. 화면 동작 (`scripts/smoke_test.py`, Playwright)
 
 - 아카이브 17건 렌더 / 카테고리 건수(소화기 4·피부 3·노령견 5·영양 2·응급 3)
 - 검색: 제목·답변 본문까지 검색, 결과 0건 빈 상태, 초기화 복귀
 - 상세 모달: 제목·답변·진료실 메모·면책 고지 노출, `도움돼요` 128→129→128(취소) 정상, NaN 없음, 새로고침 후 유지
 - 질문 등록: 필수값 5종 검증 → 오류 표시, 정상 제출 시 목록 맨 위 '검토 중' 카드 추가 + 토스트 + 새로고침 후 유지
 - 모바일 390×844: 가로 스크롤 0px, 필터·모달 동작
-- **콘솔 오류 0건, 페이지 오류 0건, 실패 체크 0건**
+- 사례별 주소: `#c-q01` 로 바로 열기·카드 클릭 시 해시 생성·Esc 로 닫으면 해시 제거
+- **콘솔 오류 0건, 페이지 오류 0건, 실패 체크 0건 (25/25 통과)**
 
-## 6. 다음 단계(정식 오픈 전에 정할 것)
+### 5-2. 검색·AI 노출 자산 (`scripts/seo.py check`)
+
+- `83/83 통과` — JSON-LD 문법, FAQPage 17건 ↔ `data.js` 1:1(제목·질문 원문·답변 본문),
+  ItemList 순서, Person 5인 실명·직함 = 화면 표기, canonical·OG·Twitter 메타,
+  og:image 파일(1200×630), robots.txt·sitemap.xml 형식, llms.txt 자문단·사례 색인,
+  겉 브랜딩 제품명 0건, HTML id 중복 0건
+
+## 6. SEO·GEO·AEO (2026-12-16 추가)
+
+### 6-1. SEO
+
+- **title**: `반려동물 건강 상담 Q&A · 닥터펫 | 김동준 원장·자문 수의사진` (키워드 앞배치, 37자)
+- **description**: 카테고리 키워드 + 하남사랑동물병원 + 참고용 가이드 고지 (126자)
+- **canonical**: `https://hongsoonil02-maker.github.io/pet-qna-prototype/`
+- **Open Graph · Twitter Card**: 카카오톡·페이스북·X 공유 시 카드가 뜨도록 `og:*` 9종과
+  `summary_large_image` 를 넣고, 공유 이미지 `assets/og-image.png`(1200×630)를 생성했습니다.
+- **robots meta**: `index, follow, max-image-preview:large, max-snippet:-1` (AI 요약 인용 허용)
+- **사례별 주소**: 카드 제목을 실제 링크(`#c-q01` ~ `#c-q17`)로 바꿔, 사례 하나를 그대로
+  공유·인용할 수 있게 했습니다. (기존 `role="button"` 카드 → `article` + 링크, 키보드·새 탭 동작)
+- **robots.txt / sitemap.xml**: 신규 추가. 단, GitHub Pages **프로젝트 하위 경로**라
+  크롤러는 호스트 루트(`/robots.txt`)만 읽습니다 → 자체 도메인 연결 전까지 robots.txt 효력은 제한적입니다.
+- 화면과 어긋나 있던 정적 표기 교정: 히어로 `누적 상담 예시 16건`→`17건`, 목록 초기값 `전체 0건`→`17건`
+  (JS가 덮어쓰기 전 HTML 원본을 읽는 크롤러·AI에게는 16건/0건으로 보였음)
+
+### 6-2. GEO (`/llms.txt`)
+
+- 사이트 성격(검토용 프로토타입·예시 데이터), 운영 주체, 답변 SLA, 답변 5단 구성,
+  응급 내원 기준, 자문단 5인 실명·소속, 상담 17건 색인(사례별 링크), 인용 시 유의사항을 담았습니다.
+- 수의사법상 진단·처방 불가 고지와 "무관한 사업 정보는 제공하지 않는다"는 범위 한정을 명시해
+  투자·퀀트 등 다른 사업이 이 사이트 맥락에 섞이지 않게 했습니다.
+
+### 6-3. AEO (JSON-LD)
+
+| 노드 | 내용 |
+|---|---|
+| `WebSite` | 이름·대체명·설명·언어·무료 여부, publisher 연결 |
+| `Organization` | 닥터펫 Q&A (구성원 5인, 다루는 분야 5종) + `자문 수의사진` 그룹 |
+| `VeterinaryCare` | 하남사랑동물병원 (이름·주소만) |
+| `Person` ×5 | 김동준·박봉균·윤화영·이후장·정성대 — 직함·소속·전문 분야 |
+| `FAQPage` | 화면에 보이는 상담 17건과 1:1 — 제목·질문 원문·답변 본문(진료실 메모 포함)·작성일·작성자(김동준 원장)·사례별 URL |
+| `ItemList` | 사례 17건 목록(순서·제목·URL) |
+
+- 구조화 데이터는 **손으로 쓰지 않습니다.** `assets/data.js`(사례)와 `index.html`(자문단)에서
+  읽어 만들기 때문에 화면과 어긋날 수 없고, 어긋나면 `check` 가 실패합니다.
+
+```bash
+python3 scripts/seo.py build   # data.js·index.html → JSON-LD · llms.txt · sitemap.xml
+python3 scripts/seo.py check   # 83개 항목 정합성 검사
+```
+
+- **사례를 고치거나 추가할 때**: `assets/data.js` 수정 → `python3 scripts/seo.py build` → `check`.
+  자문단을 바꿀 때는 `index.html` 의 '답변하는 사람들' 섹션을 고치고 `build`(이름이 새로 생기면
+  `scripts/seo.py` 의 `PERSON_IDS` 에 id 추가).
+- **제품명 정책**: JSON-LD 의 답변 본문(`진료실 메모`)에는 화면과 똑같이 제품명이 들어가고,
+  제목·설명·OG·목록·llms.txt 에는 0건입니다. 기계가 읽는 소개 문구까지 제품 노출을 없애려면
+  진료실 메모를 구조화 데이터에서 빼면 됩니다(`check` 가 "답변 본문 = 화면 답변"을 검사하므로 그때 함께 수정).
+
+## 7. 다음 단계(정식 오픈 전에 정할 것)
 
 1. 도메인·브랜드명 확정(가칭 닥터펫 Q&A / 사랑펫 상담소 등) → 자체 도메인 연결 또는 Cloudflare Pages
+   (자체 도메인을 붙이면 `robots.txt`·`sitemap.xml` 이 루트에서 바로 동작하고, canonical·OG 주소도 함께 바꿔야 합니다 —
+   `scripts/seo.py` 의 `BASE_URL` 한 곳만 고치고 `build`)
 2. 질문 수집·게시 파이프라인: 폼 → 저장(Supabase 등) → 원장님 검토·게시 → 답변 게시
 3. 운영 정책: 개인정보 처리방침, 상담 게시 동의, 답변 SLA(영업일 1일), 응급 안내 문구 고정
 4. 초기 SEO용 사례 20~30건 확보(현재 17건 시안 → 실제 보호자 질문으로 교체)
+5. 사례가 늘어나면 사례별 정적 페이지(`/q/q01.html`)로 분리 검토 — 지금은 단일 페이지 + `#c-q01` 주소라
+   검색엔진이 사례를 별도 문서로 색인하지는 않습니다(텍스트는 JSON-LD·llms.txt 로 전달 중).

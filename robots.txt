@@ -1,0 +1,36 @@
+# 닥터펫 Q&A (검토용 프로토타입) — https://hongsoonil02-maker.github.io/pet-qna-prototype/
+#
+# 주의: 이 파일은 프로젝트 하위 경로(/pet-qna-prototype/robots.txt)에 있다.
+# 크롤러는 호스트 루트(/robots.txt)만 읽으므로, 자체 도메인을 연결하거나
+# 루트 사이트(hongsoonil02-maker.github.io)를 만들기 전까지는 효력이 제한된다.
+# 내용은 '허용'이 기본이라 검색 노출을 막지 않는다.
+
+User-agent: *
+Allow: /
+
+# AI 검색·답변 엔진 (GEO) — 인용·요약 허용
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://hongsoonil02-maker.github.io/pet-qna-prototype/sitemap.xml
